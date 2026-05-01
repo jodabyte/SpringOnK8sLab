@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.5</version>
+		<version>4.0.6</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -15,8 +15,13 @@
 	<name>config server</name>
 
 	<properties>
-		<java.version>21</java.version>
-		<spring-cloud.version>2025.0.0</spring-cloud.version>
+		<java.version>25</java.version>
+		<spring-cloud.version>2025.1.1</spring-cloud.version>
+
+		<!-- OpenRewrite -->
+		<org.openrewrite.maven.version>6.38.0</org.openrewrite.maven.version>
+		<rewrite.migrate.java.version>3.34.0</rewrite.migrate.java.version>
+		<rewrite-spring.version>6.30.3</rewrite-spring.version>
 	</properties>
 
 	<dependencies>
@@ -50,7 +55,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>postgresql</artifactId>
+			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -75,6 +80,41 @@
 				<configuration>
 				 	<createdDate>now</createdDate>
 				</configuration>
+			</plugin>
+
+			<!-- Plugin for automatic code refactoring and maintenance. It helps to eliminate technical debt, 
+			improve code quality, and keep the codebase up-to-date with the latest best practices. -->	
+			<plugin>
+				<groupId>org.openrewrite.maven</groupId>
+				<artifactId>rewrite-maven-plugin</artifactId>
+				<version>${org.openrewrite.maven.version}</version>
+				<configuration>
+					<exportDatatables>true</exportDatatables>
+					<activeRecipes>
+						<!-- Upgrade to Java 25 -->
+						<recipe>org.openrewrite.java.migrate.UpgradeToJava25</recipe>
+
+--						<!-- Upgrade to Spring Boot 4.0, see https://docs.openrewrite.org/recipes/java/spring/boot4 for all recipes -->	
+						<recipe>org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.SpringBootProperties_4_0</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.MigrateAutoconfigurePackages</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.MigrateToModularStarters</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.RenameDeprecatedStartersManagedVersions</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.ReplaceMockBeanAndSpyBean</recipe>
+					</activeRecipes>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.openrewrite.recipe</groupId>
+						<artifactId>rewrite-migrate-java</artifactId>
+						<version>${rewrite.migrate.java.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.openrewrite.recipe</groupId>
+						<artifactId>rewrite-spring</artifactId>
+						<version>${rewrite-spring.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>

@@ -6,16 +6,15 @@ import java.util.NoSuchElementException;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import de.jodabyte.springonk8slab.productservice.domain.command.Allocate;
 import de.jodabyte.springonk8slab.productservice.domain.command.CreateBatch;
@@ -27,7 +26,7 @@ import de.jodabyte.springonk8slab.productservice.domain.view.Allocation;
 @Transactional
 class ProductControllerTest {
 
-        private ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());;
+        private ObjectMapper objectMapper = new JsonMapper();
 
         private LocalDate EARLY = LocalDate.of(2025, 01, 01);
         private LocalDate LATER = LocalDate.of(2025, 02, 01);
@@ -36,7 +35,7 @@ class ProductControllerTest {
         private MockMvcTester client;
 
         @Test
-        void testHappyPathReturns202AndBatchIsAllocated() throws JsonProcessingException {
+        void testHappyPathReturns202AndBatchIsAllocated() throws JacksonException {
                 String orderId = "oder1";
                 String aSku = "sku1";
                 String otherSku = "sku2";
@@ -75,7 +74,7 @@ class ProductControllerTest {
         }
 
         @Test
-        void testUnhappyPathReturns400AndErrorMessage() throws JsonProcessingException {
+        void testUnhappyPathReturns400AndErrorMessage() throws JacksonException {
                 String orderId = "oder1";
                 String sku = "sku1";
 

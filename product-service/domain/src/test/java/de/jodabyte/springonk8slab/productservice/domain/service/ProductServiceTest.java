@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.transaction.annotation.Transactional;
@@ -118,7 +118,7 @@ class ProductServiceTest {
         assertThrows(OutOfStockException.class, () -> {
             this.sut.addBatch(new CreateBatch("b1", sku, 9, null));
             this.sut.allocate(new Allocate("o1", sku, 10));
-        }, String.format("Out of stock for sku {0}.", sku));
+        }, "Out of stock for sku {0}.".formatted(sku));
     }
 
     @Test

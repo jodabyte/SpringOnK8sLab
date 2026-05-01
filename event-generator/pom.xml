@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.5</version>
+		<version>4.0.6</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -14,19 +14,28 @@
 	<version>0.0.1-SNAPSHOT</version>
 	
 	<properties>
-		<java.version>21</java.version>
-		<maven.compiler.source>21</maven.compiler.source>
-    	<maven.compiler.target>21</maven.compiler.target>
-		<spring-cloud.version>2025.0.0</spring-cloud.version>
+		<java.version>25</java.version>
+		<maven.compiler.source>25</maven.compiler.source>
+    	<maven.compiler.target>25</maven.compiler.target>
+		<spring-cloud.version>2025.1.1</spring-cloud.version>
 		<openapi-generator-maven-plugin.version>7.15.0</openapi-generator-maven-plugin.version>
 		<jackson-databind-nullable.version>0.2.7</jackson-databind-nullable.version>
 		<datafaker.version>2.5.1</datafaker.version>
+
+		<!-- OpenRewrite -->
+		<org.openrewrite.maven.version>6.38.0</org.openrewrite.maven.version>
+		<rewrite.migrate.java.version>3.34.0</rewrite.migrate.java.version>
+		<rewrite-spring.version>6.30.3</rewrite-spring.version>
 	</properties>
 
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -111,6 +120,54 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>1.18.46</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+
+			<!-- Plugin for automatic code refactoring and maintenance. It helps to eliminate technical debt, 
+			improve code quality, and keep the codebase up-to-date with the latest best practices. -->	
+			<plugin>
+				<groupId>org.openrewrite.maven</groupId>
+				<artifactId>rewrite-maven-plugin</artifactId>
+				<version>${org.openrewrite.maven.version}</version>
+				<configuration>
+					<exportDatatables>true</exportDatatables>
+					<activeRecipes>
+						<!-- Upgrade to Java 25 -->
+						<recipe>org.openrewrite.java.migrate.UpgradeToJava25</recipe>
+
+--						<!-- Upgrade to Spring Boot 4.0, see https://docs.openrewrite.org/recipes/java/spring/boot4 for all recipes -->	
+						<recipe>org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.SpringBootProperties_4_0</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.MigrateAutoconfigurePackages</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.MigrateToModularStarters</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.RenameDeprecatedStartersManagedVersions</recipe>
+						<recipe>org.openrewrite.java.spring.boot4.ReplaceMockBeanAndSpyBean</recipe>
+					</activeRecipes>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.openrewrite.recipe</groupId>
+						<artifactId>rewrite-migrate-java</artifactId>
+						<version>${rewrite.migrate.java.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.openrewrite.recipe</groupId>
+						<artifactId>rewrite-spring</artifactId>
+						<version>${rewrite-spring.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>
